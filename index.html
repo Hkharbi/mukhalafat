@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>قسم المخالفات</title>
+<meta name="theme-color" content="#062b20">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="المخالفات">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#04150f;--bg2:#072a1f;--card:#0b2f24;--line:#164536;--ink:#eef5f1;--mut:#9bb5aa;--gold:#d4b26a;--gold2:#f1dca6;--green:#3fc48f;--open:#e8a34a;--ret:#6aa9db;--check:#e7735c;--safe-t:env(safe-area-inset-top);--safe-b:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(120% 60% at 100% 0,#0d3d2e 0,var(--bg) 60%) fixed;color:var(--ink);font:16px/1.55 'IBM Plex Sans Arabic',Tahoma,sans-serif;overflow-x:clip}
+h1,h2,.k{font-family:'Noto Kufi Arabic','IBM Plex Sans Arabic',sans-serif}
+button,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#lock{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:calc(24px + var(--safe-t)) 24px calc(24px + var(--safe-b));text-align:center;z-index:5;background:radial-gradient(90% 60% at 50% 30%,#0f4635 0,var(--bg) 70%)}
+#lock img{width:112px;height:112px;border-radius:28px;box-shadow:0 18px 50px #0008,0 0 0 1px #d4b26a55}
+#lock h1{margin:6px 0 0;font-size:30px;line-height:1.1;color:var(--gold2)}
+#lock p{margin:0;color:var(--mut);font-size:15px}
+#lock form{width:min(320px,100%);display:grid;gap:12px;margin-top:8px}
+#pw{height:54px;border-radius:16px;border:1px solid var(--line);background:#0a2a20;text-align:center;font-size:20px;letter-spacing:2px;padding:0 14px}
+#pw:focus{outline:2px solid var(--gold);outline-offset:2px}
+.btn{height:54px;border-radius:16px;border:0;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2a2108;font-weight:700;font-size:17px;cursor:pointer}
+.rem{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--mut);font-size:14px}
+.rem input{width:20px;height:20px;accent-color:var(--gold)}
+#err{color:var(--check);font-size:14px;min-height:20px}
+.foot{position:absolute;bottom:calc(14px + var(--safe-b));font-size:12px;color:#6f8a80}
+</style>
+<section id="lock">
+  <img src="icon-512.png" alt="">
+  <h1>قسم المخالفات</h1>
+  <p>لوحة متابعة المعاملات · إدارة الالتزام</p>
+  <form id="f">
+    <input id="pw" type="password" inputmode="text" autocomplete="current-password" placeholder="الرمز السري" aria-label="الرمز السري">
+    <label class="rem"><input id="remember" type="checkbox" checked>تذكّر الرمز على هذا الجهاز</label>
+    <button class="btn" type="submit">دخول</button>
+    <div id="err" aria-live="polite"></div>
+  </form>
+  <div class="foot">بيانات سرية · للاستخدام الداخلي فقط</div>
+</section>
+
+<style>
+#app{display:none;padding:calc(14px + var(--safe-t)) 16px calc(96px + var(--safe-b));max-width:860px;margin:auto}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.top img{width:46px;height:46px;border-radius:13px;box-shadow:0 0 0 1px #d4b26a55}
+.top h1{margin:0;font-size:20px;line-height:1.2;color:var(--gold2)}
+.top small{display:block;color:var(--mut);font-size:13px}
+.top button{margin-inline-start:auto;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#0a2a20;cursor:pointer}
+.view{display:none;animation:in .35s ease}.view.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:linear-gradient(180deg,#0d3528,#09271e);border:1px solid var(--line);border-radius:22px;padding:18px;margin-bottom:14px}
+.card h2{margin:0 0 12px;font-size:16px;color:var(--gold2)}
+</style>
+<main id="app">
+  <div class="top"><img src="icon-192.png" alt=""><div><h1>متابعة المعاملات</h1><small id="asof"></small></div><button id="lockBtn" aria-label="قفل" title="قفل"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#d4b26a" stroke-width="1.8"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></button></div>
+
+<style>
+.hero{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center}
+.ring{position:relative;width:150px;height:150px}
+.ring svg{width:150px;height:150px;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-family:'Noto Kufi Arabic';font-size:30px;color:var(--gold2);line-height:1.1}
+.ring b small{font-family:'IBM Plex Sans Arabic';font-size:12px;color:var(--mut);font-weight:500}
+.hero h2{margin:0 0 6px;font-size:19px;color:var(--ink);line-height:1.4}
+.hero p{margin:0;color:var(--mut);font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.kp{background:#082219;border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center}
+.kp .k{display:block;font-size:24px;line-height:1.2;color:var(--c,var(--ink))}
+.kp span{font-size:12.5px;color:var(--mut)}
+@media(max-width:420px){.hero{grid-template-columns:1fr;justify-items:center;text-align:center}}
+</style>
+  <section class="view on" id="v-home">
+    <div class="card"><div class="hero">
+      <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#123f31" stroke-width="12"/><circle id="arc" cx="60" cy="60" r="50" fill="none" stroke="url(#gg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" style="transition:stroke-dashoffset 1.2s ease"/><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#f1dca6"/><stop offset="1" stop-color="#c9a24f"/></linearGradient></defs></svg><b><span id="tRate"></span><small>تحقيق المستهدف</small></b></div>
+      <div><h2 id="headline"></h2><p id="sub"></p></div>
+    </div>
+    <div class="kpis" id="kpis"></div></div>
+
+<style>
+.bars .r{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.2em;gap:10px;align-items:center;margin:10px 0;font-size:14px}
+.trk{height:10px;background:#0a2a20;border-radius:99px;overflow:hidden;display:flex}
+.trk i{display:block;height:100%}
+.bars b{text-align:left;font-family:'Noto Kufi Arabic';font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+</style>
+    <div class="card"><h2>حالة المعاملات لكل محقق</h2><div class="bars" id="stack"></div>
+      <div class="legend"><span><i style="background:var(--green)"></i>منجزة</span><span><i style="background:var(--ret)"></i>أُعيدت للتجمع</span><span><i style="background:var(--open)"></i>تحت الإجراء</span><span><i style="background:var(--check)"></i>تحتاج تحققًا</span></div></div>
+    <div class="card"><h2>أسباب بقاء المعاملات تحت الإجراء</h2><div class="bars" id="reasons"></div></div>
+    <div class="card"><h2>المعاملات حسب الجهة الواردة</h2><div class="bars" id="sources"></div></div>
+  </section>
+
+<style>
+.inv{display:grid;gap:12px}
+.ic{background:linear-gradient(180deg,#0d3528,#09271e);border:1px solid var(--line);border-radius:20px;padding:16px}
+.ic header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ic h3{margin:0;font-size:17px}
+.ic .pct{font-family:'Noto Kufi Arabic';font-size:24px;color:var(--c)}
+.ic .meter{height:8px;background:#0a2a20;border-radius:99px;margin:10px 0;overflow:hidden}
+.ic .meter i{display:block;height:100%;background:var(--c);border-radius:99px}
+.ic dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0;text-align:center}
+.ic dt{font-size:11.5px;color:var(--mut)}.ic dd{margin:0;font-family:'Noto Kufi Arabic';font-size:16px}
+.ic p{margin:10px 0 0;font-size:12.5px;color:var(--mut)}
+.note{font-size:12.5px;color:var(--mut);line-height:1.8}
+</style>
+  <section class="view" id="v-inv">
+    <div class="inv" id="invs"></div>
+    <div class="card note" id="method"></div>
+  </section>
+
+<style>
+.search{position:sticky;top:calc(6px + var(--safe-t));z-index:2;background:var(--bg);padding:6px 0 10px}
+#q{width:100%;height:48px;border-radius:14px;border:1px solid var(--line);background:#0a2a20;padding:0 14px;font-size:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-top:10px;scrollbar-width:none}
+.chips button{flex:none;min-height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:#0a2a20;font-size:14px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--gold);color:#2a2108;border-color:var(--gold);font-weight:700}
+.row{border-bottom:1px solid var(--line);padding:12px 2px}
+.row .a{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.row .n{font-weight:700;direction:ltr;unicode-bidi:isolate;font-size:15px}
+.pill{font-size:12px;padding:2px 10px;border-radius:99px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c);white-space:nowrap}
+.row .t{margin:4px 0 2px;font-size:15px}
+.row .m{font-size:12.5px;color:var(--mut)}
+#cnt{font-size:13px;color:var(--mut);margin:4px 0}
+#more{width:100%;height:46px;margin-top:12px;border-radius:14px;border:1px solid var(--line);background:#0a2a20;cursor:pointer}
+</style>
+  <section class="view" id="v-log">
+    <div class="search"><input id="q" type="search" placeholder="ابحث برقم القيد أو الجهة" aria-label="بحث"><div class="chips" id="chips"></div><div class="chips" id="chipsInv"></div></div>
+    <div id="cnt"></div><div id="list"></div><button id="more" hidden>عرض المزيد</button>
+  </section>
+</main>
+
+<style>
+nav{position:fixed;inset-inline:0;bottom:0;display:none;justify-content:space-around;background:#051a13ee;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px 8px calc(8px + var(--safe-b));z-index:3}
+nav button{flex:1;max-width:160px;min-height:52px;border:0;background:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;cursor:pointer}
+nav button svg{width:24px;height:24px}
+nav button[aria-selected=true]{color:var(--gold2)}
+</style>
+<nav id="nav" role="tablist">
+  <button data-v="home" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>الرئيسية</button>
+  <button data-v="inv" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.6c2.6.2 4.6 2 5.4 5.4"/></svg>المحققون</button>
+  <button data-v="log" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>السجل</button>
+</nav>
+
+<script>
+{
+const $ = (i) => document.getElementById(i);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nf = new Intl.NumberFormat('en-US'), pct = (x) => (x * 100).toFixed(1) + '%';
+const COL = { 'منجزة': 'var(--green)', 'أُعيدت للتجمع': 'var(--ret)', 'تحت الإجراء': 'var(--open)', 'يحتاج تحقق': 'var(--check)' };
+const KEY = 'mkh-pass';
+let D = null;
+
+async function decrypt(pw) {
+  const r = await fetch('data.enc.json?v=' + Date.now(), { cache: 'no-store' }).catch(() => fetch('data.enc.json'));
+  const j = await r.json();
+  const b = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b(j.s), iterations: j.it, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b(j.iv) }, key, b(j.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+async function unlock(pw, remember) {
+  $('err').textContent = 'جاري الفتح...';
+  try {
+    D = await decrypt(pw);
+    try { if (remember) localStorage.setItem(KEY, pw); else localStorage.removeItem(KEY); } catch (e) {}
+    $('lock').style.display = 'none'; $('app').style.display = 'block'; $('nav').style.display = 'flex';
+    render();
+  } catch (e) { $('err').textContent = 'الرمز غير صحيح أو تعذر الاتصال.'; try { localStorage.removeItem(KEY); } catch (x) {} }
+}
+$('f').addEventListener('submit', (e) => { e.preventDefault(); unlock($('pw').value.trim(), $('remember').checked); });
+$('lockBtn').addEventListener('click', () => { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); });
+
+const bar = (label, segs, total, tail) => `<div class="r"><span>${esc(label)}</span><div class="trk">${segs.map(([v, c]) => `<i style="width:${total ? v / total * 100 : 0}%;background:${c}"></i>`).join('')}</div><b>${esc(tail)}</b></div>`;
+
+function render() {
+  const S = D.summary;
+  $('asof').textContent = 'آخر تحديث ' + D.at;
+  $('tRate').textContent = pct(S.tRate);
+  requestAnimationFrame(() => { $('arc').style.strokeDashoffset = 314.16 * (1 - Math.min(S.tRate, 1)); });
+  $('headline').textContent = S.tRate >= 1 ? `القسم تجاوز مستهدفه بـ ${nf.format(S.done - S.target)} معاملة` : `القسم حقق ${pct(S.tRate)} من مستهدفه`;
+  $('sub').textContent = `أُنجزت ${nf.format(S.done)} من ${nf.format(S.total)} معاملة مقابل مستهدف معدّل قدره ${nf.format(S.target)} بعد خصم الإجازات.`;
+  $('kpis').innerHTML = [['إجمالي المعاملات', S.total, ''], ['المنجزة', S.done, 'var(--green)'], ['نسبة الإنجاز', pct(S.rate), 'var(--gold2)'], ['تحت الإجراء', S.open, 'var(--open)'], ['منها أُعيدت للتجمع', S.ret, 'var(--ret)'], ['تحتاج تحققًا', S.check, 'var(--check)']]
+    .map(([l, v, c]) => `<div class="kp" style="--c:${c || 'var(--ink)'}"><span class="k">${typeof v === 'number' ? nf.format(v) : v}</span><span>${l}</span></div>`).join('');
+  $('stack').innerHTML = D.inv.map((o) => bar(o.n.split(' ')[0], [[o.done, COL['منجزة']], [o.ret, COL['أُعيدت للتجمع']], [o.open, COL['تحت الإجراء']], [o.check, COL['يحتاج تحقق']]], o.total, o.total)).join('');
+  const R = {}; D.inv.forEach((o) => Object.entries(o.reasons).forEach(([k, v]) => { R[k] = (R[k] || 0) + v; }));
+  const rs = Object.entries(R).filter(([, v]) => v).sort((a, b) => b[1] - a[1]), rmax = rs[0]?.[1] || 1;
+  $('reasons').innerHTML = rs.map(([k, v]) => bar(k, [[v, k === 'لدى المحقق' ? 'var(--check)' : 'var(--open)']], rmax, v)).join('') + '<p class="note">التأخير المحسوب على المحقق هو (لدى المحقق) فقط. وبقية الأسباب خارجة عن إرادته.</p>';
+  const smax = Math.max(...D.src.map((s) => s[1] + s[2]));
+  $('sources').innerHTML = D.src.slice(0, 8).map(([k, d, o]) => bar(k, [[d, 'var(--green)'], [o, 'var(--open)']], smax, d + o)).join('');
+  $('invs').innerHTML = D.inv.map((o) => { const c = o.ach >= 1 ? 'var(--green)' : o.ach >= 0.75 ? 'var(--gold)' : 'var(--check)';
+    return `<article class="ic" style="--c:${c}"><header><h3>${esc(o.n)}</h3><span class="pct">${pct(o.ach)}</span></header><div class="meter"><i style="width:${Math.min(o.ach, 1) * 100}%"></i></div>
+    <dl><div><dt>المنجز المحتسب</dt><dd>${o.credited % 1 ? o.credited.toFixed(1) : o.credited}</dd></div><div><dt>المستهدف</dt><dd>${o.target}</dd></div><div><dt>تحت الإجراء</dt><dd>${o.open}</dd></div><div><dt>أيام الإجازة</dt><dd>${o.leave}</dd></div></dl>
+    ${o.part ? `<p>يشمل ${o.part} مشاركة في معاملات الزملاء محتسبة بنصف معاملة.</p>` : ''}${o.leaveText ? `<p>الإجازة: ${esc(o.leaveText)}</p>` : ''}</article>`; }).join('');
+  $('method').innerHTML = `المستهدف ${D.settings.goal} معاملات عن كل 21 يوم عمل من ${esc(D.settings.start)} إلى تاريخ التحديث (${D.settings.wd} يوم عمل) بعد خصم أيام إجازة كل محقق. وتُحتسب المعادة للتجمع ضمن المنجز. والمكرر لا يُحتسب.`;
+  buildChips(); list();
+}
+
+let fSt = 'الكل', fInv = 'الكل', shown = 40;
+function buildChips() {
+  $('chips').innerHTML = ['الكل', 'تحت الإجراء', 'منجزة', 'أُعيدت للتجمع', 'يحتاج تحقق'].map((s) => `<button data-s="${s}" aria-pressed="${s === fSt}">${s}</button>`).join('');
+  $('chipsInv').innerHTML = ['الكل', ...D.inv.map((o) => o.n)].map((s) => `<button data-i="${esc(s)}" aria-pressed="${s === fInv}">${esc(s === 'الكل' ? 'كل المحققين' : s.split(' ')[0])}</button>`).join('');
+}
+function list() {
+  const q = $('q').value.trim();
+  const rows = D.rows.filter((r) => (fSt === 'الكل' || r[3] === fSt) && (fInv === 'الكل' || r[0] === fInv) && (!q || r[1].includes(q) || r[2].includes(q) || r[4].includes(q)));
+  $('cnt').textContent = `${nf.format(rows.length)} معاملة`;
+  $('list').innerHTML = rows.slice(0, shown).map((r) => `<div class="row"><div class="a"><span class="n">${esc(r[1])}</span><span class="pill" style="--c:${COL[r[3]]}">${esc(r[3])}</span></div><div class="t">${esc(r[0])}</div><div class="m">${esc(r[2])}${r[4] ? ' · ' + esc(r[4]) : ''}${r[5] ? ' · أُنجزت ' + esc(r[5]) : ''}</div></div>`).join('');
+  $('more').hidden = rows.length <= shown;
+}
+$('chips').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; fSt = b.dataset.s; shown = 40; buildChips(); list(); });
+$('chipsInv').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; fInv = b.dataset.i; shown = 40; buildChips(); list(); });
+$('q').addEventListener('input', () => { shown = 40; list(); });
+$('more').addEventListener('click', () => { shown += 40; list(); });
+$('nav').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#nav button').forEach((x) => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('.view').forEach((v) => v.classList.toggle('on', v.id === 'v-' + b.dataset.v)); scrollTo(0, 0); });
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+let saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+if (saved) unlock(saved, true);
+}
+</script>
+</body>
+</html>
