@@ -128,6 +128,7 @@ button,input{font:inherit;color:inherit}
 #q{width:100%;height:48px;border-radius:14px;border:1px solid var(--line);background:#0a2a20;padding:0 14px;font-size:16px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-top:10px;scrollbar-width:none}
 .chips button{flex:none;min-height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:#0a2a20;font-size:14px;cursor:pointer}
+.m b{color:var(--gold);font-weight:600}.m.act{color:var(--ink)}
 .chips button[aria-pressed=true]{background:var(--gold);color:#2a2108;border-color:var(--gold);font-weight:700}
 .row{border-bottom:1px solid var(--line);padding:12px 2px}
 .row .a{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
@@ -139,7 +140,7 @@ button,input{font:inherit;color:inherit}
 #more{width:100%;height:46px;margin-top:12px;border-radius:14px;border:1px solid var(--line);background:#0a2a20;cursor:pointer}
 </style>
   <section class="view" id="v-log">
-    <div class="search"><input id="q" type="search" placeholder="ابحث برقم القيد أو الجهة" aria-label="بحث"><div class="chips" id="chips"></div><div class="chips" id="chipsInv"></div></div>
+    <div class="search"><input id="q" type="search" placeholder="ابحث برقم القيد أو الجهة أو الإجراء" aria-label="بحث"><div class="chips" id="chips"></div><div class="chips" id="chipsInv"></div><div class="chips" id="chipsSrc"></div></div>
     <div id="cnt"></div><div id="list"></div><button id="more" hidden>عرض المزيد</button>
   </section>
 </main>
@@ -217,19 +218,21 @@ function render() {
   buildChips(); list();
 }
 
-let fSt = 'الكل', fInv = 'الكل', shown = 40;
+let fSt = 'الكل', fInv = 'الكل', fSrc = 'الكل', shown = 40;
 function buildChips() {
   $('chips').innerHTML = ['الكل', 'تحت الإجراء', 'منجزة', 'أُعيدت للتجمع', 'يحتاج تحقق'].map((s) => `<button data-s="${s}" aria-pressed="${s === fSt}">${s}</button>`).join('');
+  { const cnt = {}; D.rows.forEach((r) => { if (r[2]) cnt[r[2]] = (cnt[r[2]] || 0) + 1; }); $('chipsSrc').innerHTML = ['الكل', ...Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])].map((s) => `<button data-c="${esc(s)}" aria-pressed="${s === fSrc}">${esc(s === 'الكل' ? 'كل الجهات' : s)}</button>`).join(''); }
   $('chipsInv').innerHTML = ['الكل', ...D.inv.map((o) => o.n)].map((s) => `<button data-i="${esc(s)}" aria-pressed="${s === fInv}">${esc(s === 'الكل' ? 'كل المحققين' : s.split(' ')[0])}</button>`).join('');
 }
 function list() {
   const q = $('q').value.trim();
-  const rows = D.rows.filter((r) => (fSt === 'الكل' || r[3] === fSt) && (fInv === 'الكل' || r[0] === fInv) && (!q || r[1].includes(q) || r[2].includes(q) || r[4].includes(q)));
+  const rows = D.rows.filter((r) => (fSt === 'الكل' || r[3] === fSt) && (fInv === 'الكل' || r[0] === fInv) && (fSrc === 'الكل' || r[2] === fSrc) && (!q || r[1].includes(q) || r[2].includes(q) || r[4].includes(q) || (r[6] || '').includes(q)));
   $('cnt').textContent = `${nf.format(rows.length)} معاملة`;
-  $('list').innerHTML = rows.slice(0, shown).map((r) => `<div class="row"><div class="a"><span class="n">${esc(r[1])}</span><span class="pill" style="--c:${COL[r[3]]}">${esc(r[3])}</span></div><div class="t">${esc(r[0])}</div><div class="m">${esc(r[2])}${r[4] ? ' · ' + esc(r[4]) : ''}${r[5] ? ' · أُنجزت ' + esc(r[5]) : ''}</div></div>`).join('');
+  $('list').innerHTML = rows.slice(0, shown).map((r) => `<div class="row"><div class="a"><span class="n">${esc(r[1])}</span><span class="pill" style="--c:${COL[r[3]]}">${esc(r[3])}</span></div><div class="t">${esc(r[0])}</div><div class="m"><b>الوارد من:</b> ${esc(r[2] || 'غير محدد')}</div><div class="m act"><b>الإجراء:</b> ${esc(r[6] && r[6] !== 'لم يُسجل إجراء' ? r[6] : (r[4] || 'لم يُسجل إجراء'))}${r[3] !== 'منجزة' && r[4] && r[6] && r[6] !== 'لم يُسجل إجراء' ? ' · ' + esc(r[4]) : ''}${r[5] ? ' · في ' + esc(r[5]) : ''}</div></div>`).join('');
   $('more').hidden = rows.length <= shown;
 }
 $('chips').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; fSt = b.dataset.s; shown = 40; buildChips(); list(); });
+$('chipsSrc').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; fSrc = b.dataset.c; shown = 40; buildChips(); list(); });
 $('chipsInv').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; fInv = b.dataset.i; shown = 40; buildChips(); list(); });
 $('q').addEventListener('input', () => { shown = 40; list(); });
 $('more').addEventListener('click', () => { shown += 40; list(); });
